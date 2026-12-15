@@ -420,17 +420,17 @@ export const mySource = {
 
 `translate.mjs` 的 `LANGUAGE_TIERS` 覆盖 76 个 ISO 639-1 语言，分 6 档由高检索量到长尾。`languages: ["all"]` 会按档展开，受 `search.maxLanguages`（默认 24）截断。
 
-翻译链路默认为 `mymemory` → `youdao` → `google-gtx`（可用 `translation.providers` 自定义顺序）：
+翻译链路默认 `google-gtx` → `mymemory`（`translation.provider` 与 `translation.fallbackProvider`），也可用 `translation.providers` 数组自定义顺序，例如 `["mymemory", "youdao", "google-gtx"]`：
 
 | provider | 覆盖 | 备注 |
 |---|---|---|
 | `mymemory` | 100+ 语言 | **必须带 `de=` 联系邮箱**（`translation.contactEmail`），否则匿名额度极小会直接 429 |
 | `youdao` | 中英日韩法西俄德等 16 种 | 有道公开 demo 接口，作为第二兜底 |
-| `google-gtx` | 100+ 语言 | 本机实测常被限频（302 到 `/sorry/` 验证页），默认排在最后 |
+| `google-gtx` | 100+ 语言 | 实测常被限频（302 到 `/sorry/` 验证页），遇到就冷却并降级到下一通道 |
 
 命中限频/配额时该通道进入 10 分钟冷却，后续请求不再空打，`stats.cooldowns` 记录次数。全部失败时该语言记入 `meta.translation_failures`，**不会伪造查询词**。
 
-### 本机实测状态（2026-11-18，`node test/probe-live.mjs`）
+### 实测状态（2026-11-18，`node test/probe-live.mjs`）
 
 可用 14 个：bilibili、bing、brave、crossref、csdn、github、google-news、juejin、npm、so360、stackexchange、v2ex、wikipedia、youtube
 
@@ -541,7 +541,7 @@ $DSH_HOME/skills/multi-source-research/SKILL.md      # Windows 默认 C:\Users\<
 node test/run.mjs
 ```
 
-离线用例（171 个）覆盖：参数校验（含 JSON Schema 子集合规）、查询翻译与扩展、URL 规范化、跨来源去重、单平台失败隔离、分页与 session 续查、正文抓取失败状态、MCP 端到端。
+离线用例（203 个）覆盖：参数校验（含 JSON Schema 子集合规）、查询翻译与扩展、URL 规范化、跨来源去重、单平台失败隔离、分页与 session 续查、正文抓取失败状态、MCP 端到端。
 
 端到端用例会真实拉起子进程走 JSON-RPC，用临时配置把超时压短，不触外网。
 
