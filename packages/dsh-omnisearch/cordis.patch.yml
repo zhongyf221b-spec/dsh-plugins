@@ -1,0 +1,40 @@
+# dsh-omnisearch bundle patch
+#
+# 本文件由 package.json 的 dsh.bundle.patch 声明：安装本 bundle 后，DSH 把下面这一行
+# 插进 profile 阵容，用官方 @deepseek-ai/dsh-mcp-client 以 stdio 拉起本包的 MCP 服务端。
+#
+# 不写死任何机器路径，全部在宿主进程里算出来：
+#   baseUrl            → 求值时能解析到 profile 的 node_modules
+#   createRequire(...) → 解析本包 package.json，拿到包目录
+#   dshHomePath(...)   → $DSH_HOME 下的路径（默认 ~/.dsh）
+#
+# 注意：MCP 子进程的环境变量由 dsh-subprocess 洗过（DSH_* 前缀一律剔除），
+# 所以配置文件路径必须在这里显式塞进 env，不能指望子进程自己读到 DSH_HOME。
+#
+# 注意：`!!js` 后面是 YAML 纯量，表达式里不能出现「冒号+空格」（会被当成映射）。
+# 需要三元/多行时用折叠块 `!!js >-`。
+#
+# id 复用 mcp-omnisearch：profile 里若已有同 id 的手工行，两者会合并成一行
+# （loader 按 id 后写覆盖），不会出现两个同 serverName 的实例。
+- insert:
+    - id: mcp-omnisearch
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        transport: stdio
+        # serverName 决定工具名前缀：mcp__omnisearch__*
+        serverName: omnisearch
+        # 需要 PATH 上有 Node >= 22
+        command: node
+        args:
+          - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-omnisearch/package.json')), 'src', 'index.mjs')
+        cwd: !!js process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-omnisearch/package.json'))
+        # 一轮检索受 search.totalBudgetMs（默认 45s）约束，这里留足余量
+        toolCallTimeoutMs: 180000
+        # 启动失败不阻塞整个 profile：工具缺失，但 DSH 仍能启动
+        failOnStartupError: false
+        env:
+          # 用户配置放在 $DSH_HOME/dsh-omnisearch.config.json；不存在就留空，
+          # 让服务端走内置默认值（否则启动会打一条 ENOENT 告警）
+          DSH_OMNISEARCH_CONFIG: !!js >-
+            process.getBuiltinModule('node:fs').existsSync(dshHomePath('dsh-omnisearch.config.json'))
+            ? dshHomePath('dsh-omnisearch.config.json') : ''

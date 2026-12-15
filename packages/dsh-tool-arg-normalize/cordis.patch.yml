@@ -1,0 +1,4 @@
+- insert:
+    - id: tool-arg-normalize
+      name: 'dsh-tool-arg-normalize'
+      config: {}

@@ -1,0 +1,25 @@
+# 依赖与生成物
+node_modules/
+pnpm-lock.yaml
+
+# 运行期会话/临时目录（含真实检索记录，不入库）
+sessions/
+**/sessions/
+test/.tmp-e2e/
+test/.tmp-sessions/
+**/test/.tmp-e2e/
+**/test/.tmp-sessions/
+
+# 真实配置（含个人代理端口、密钥环境变量名等），只提交 *.example.*
+dsh-omnisearch.config.json
+**/dsh-omnisearch.config.json
+config-domestic.json
+**/config-domestic.json
+
+# 备份与系统垃圾
+*.bak
+*.bak-*
+*.bak.*
+Thumbs.db
+.DS_Store
+*.log

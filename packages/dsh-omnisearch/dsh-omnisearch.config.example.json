@@ -1,0 +1,70 @@
+{
+  "$comment": "复制为 dsh-omnisearch.config.json 后按需修改。密钥一律用环境变量名引用：{\"apiKeyEnv\":\"MY_KEY\"}，不要写明文。",
+
+  "proxy": {
+    "enabled": true,
+    "default": "http://127.0.0.1:7890",
+    "routes": {
+      "foreign": "http://127.0.0.1:7890",
+      "domestic": ""
+    },
+    "bypass": ["127.0.0.1", "localhost", "::1"]
+  },
+
+  "http": {
+    "timeoutMs": 12000,
+    "maxRetries": 2,
+    "backoffInitialMs": 400,
+    "backoffMaxMs": 5000,
+    "concurrency": 8,
+    "maxResponseBytes": 8388608,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "cacheTtlMs": 300000,
+    "cacheMaxEntries": 400
+  },
+
+  "search": {
+    "defaultLanguages": ["zh", "en"],
+    "maxLanguages": 24,
+    "maxResults": 60,
+    "perSourceLimit": 10,
+    "perSourceTimeoutMs": 12000,
+    "totalBudgetMs": 45000,
+    "snippetMaxChars": 400,
+    "contentMaxChars": 12000,
+    "contentFetchLimit": 8
+  },
+
+  "translation": {
+    "enabled": true,
+    "provider": "google-gtx",
+    "fallbackProvider": "mymemory",
+    "timeoutMs": 8000,
+    "cacheTtlMs": 86400000
+  },
+
+  "session": {
+    "dir": "sessions",
+    "ttlMs": 604800000,
+    "maxSessions": 200
+  },
+
+  "sources": {
+    "disabled": [],
+    "enabled": []
+  },
+
+  "credentials": {
+    "$comment": "需要密钥的来源在此引用环境变量名。缺失时该来源标记为 credential-missing，不计为失败。",
+    "brave": { "apiKeyEnv": "BRAVE_SEARCH_API_KEY" },
+    "tavily": { "apiKeyEnv": "TAVILY_API_KEY" },
+    "exa": { "apiKeyEnv": "EXA_API_KEY" },
+    "github": { "apiKeyEnv": "GITHUB_TOKEN" },
+    "youtube": { "apiKeyEnv": "YOUTUBE_API_KEY" }
+  },
+
+  "logging": {
+    "level": "info",
+    "redact": ["authorization", "cookie", "set-cookie", "x-api-key", "api_key", "apikey", "token"]
+  }
+}

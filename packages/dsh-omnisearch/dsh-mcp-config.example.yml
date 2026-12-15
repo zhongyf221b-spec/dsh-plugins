@@ -1,0 +1,63 @@
+# dsh-omnisearch 的 DSH 接入配置示例（手工方案 / 参考）
+#
+# 正常情况下你不需要这个文件：把本包作为 bundle 安装后，包内 cordis.patch.yml
+# 会自动插入等价的一行（`dsh.bundle.patch` 声明），路径由 `!!js` 现场算出来。
+#
+# 这个文件只在这两种情况下用：
+#   a) 你是从源码目录直接跑，没有走 bundle 安装；
+#   b) 你要再挂一个实例（不同配置/不同代理），需要第二行。
+#
+# 用法（手工方案）：
+#   1) 备份你的 profile 目录下的 cordis.patch.yml
+#   2) 把下面的 insert 段追加到 cordis.patch.yml 末尾，把 <PACKAGE_DIR> 换成
+#      本包的实际目录（绝对路径，Windows 用单引号或正斜杠）
+#   3) 校验 YAML：python -c "import yaml; yaml.safe_load(open(r'cordis.patch.yml',encoding='utf-8'))"
+#
+# 工具对外名称：mcp__omnisearch__multi_source_search / __fetch_source_content / __get_search_session
+#
+# 回退：删除本段，或恢复备份文件。
+
+- insert:
+    - id: mcp-omnisearch
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        # stdio：DSH 拉起子进程，通过换行分隔的 JSON-RPC 通信
+        transport: stdio
+        # serverName 决定工具名前缀，必须匹配 /^[A-Za-z0-9_-]{1,32}$/ 且全局唯一
+        serverName: omnisearch
+        # 需要 PATH 上有 Node >= 22
+        command: node
+        # 指向本包的 MCP 服务端入口
+        args:
+          - '<PACKAGE_DIR>/src/index.mjs'
+        cwd: '<PACKAGE_DIR>'
+        # 单次工具调用超时。一轮检索受 search.totalBudgetMs 约束（默认 45s），
+        # 这里留足余量，避免 DSH 侧先超时
+        toolCallTimeoutMs: 180000
+        # 启动失败不阻塞整个 profile：工具会缺失，但 DSH 仍能启动
+        failOnStartupError: false
+        # 可选：注入环境变量。MCP 子进程的 DSH_* 环境变量会被宿主清掉，
+        # 所以配置文件路径要在这里显式给（不写则读包目录下的默认位置）。
+        # 密钥走环境变量名，不写明文。
+        env:
+          DSH_OMNISEARCH_CONFIG: '<你的配置目录>/dsh-omnisearch.config.json'
+        # 可选：断线重连策略（默认 enabled=true, 500ms 起，最长 30s，最多 10 次）
+        reconnect:
+          enabled: true
+          initialDelayMs: 500
+          maxDelayMs: 30000
+          maxAttempts: 10
+
+# 如果需要同时挂多个实例（例如一份走代理、一份直连），复制整段并改 id / serverName / env：
+#
+# - insert:
+#     - id: mcp-omnisearch-domestic
+#       name: '@deepseek-ai/dsh-mcp-client'
+#       config:
+#         transport: stdio
+#         serverName: omnisearch-cn
+#         command: node
+#         args: ['<PACKAGE_DIR>/src/index.mjs']
+#         cwd: '<PACKAGE_DIR>'
+#         env:
+#           DSH_OMNISEARCH_CONFIG: '<你的配置目录>/config-domestic.json'

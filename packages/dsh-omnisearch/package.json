@@ -1,0 +1,38 @@
+{
+  "name": "dsh-omnisearch",
+  "version": "0.1.0",
+  "description": "多源网络资料检索 MCP 服务端：多语言查询扩展、跨地区多源检索、可续查会话、可追溯结果。零外部依赖。",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "src/index.mjs",
+  "bin": {
+    "dsh-omnisearch": "src/index.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "test": "node test/run.mjs",
+    "probe": "node test/probe-live.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dependencies": {},
+  "files": [
+    "src",
+    "skills",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "dsh-mcp-config.example.yml",
+    "dsh-omnisearch.config.example.json"
+  ]
+}
